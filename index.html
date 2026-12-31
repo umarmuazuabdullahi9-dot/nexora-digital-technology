@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f5f0">
+    <meta name="description" content="Explore a standalone preview of the Nexora Digital Technology card design studio.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23173a32'/%3E%3Cpath d='M18 46V18h5l18 20V18h5v28h-5L23 26v20z' fill='%23d2b880'/%3E%3C/svg%3E">
+    <title>Nexora — Card studio preview</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: #f7f5f0;
+        --surface: #fffefa;
+        --ink: #1b2925;
+        --muted: #68726c;
+        --green: #173a32;
+        --green-dark: #102b25;
+        --line: #deddd5;
+        --gold: #b48a4b;
+        --accent: #b38b50;
+        --serif: Georgia, "Times New Roman", serif;
+        --sans: Arial, Helvetica, sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+      html { min-width: 320px; scroll-behavior: smooth; }
+      body { min-width: 320px; margin: 0; background: var(--paper); color: var(--ink); font: 14px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+      a { color: inherit; text-decoration: none; }
+      button, input { font: inherit; }
+      button { color: inherit; }
+      :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+      .skip { position: fixed; z-index: 10; top: 8px; left: 8px; padding: 10px 14px; transform: translateY(-160%); background: var(--green); color: white; }
+      .skip:focus { transform: translateY(0); }
+      .shell { width: min(1140px, calc(100% - 48px)); margin-inline: auto; }
+      .header { border-bottom: 1px solid #e8e5dd; }
+      .nav { min-height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+      .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--green); font-size: 12px; font-weight: 750; letter-spacing: .12em; line-height: 1.1; }
+      .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid var(--gold); color: var(--gold); font: 20px var(--serif); }
+      .brand small { display: block; margin-top: 5px; color: #78817b; font-size: 7px; font-weight: 500; letter-spacing: .2em; }
+      .nav-links { display: flex; align-items: center; gap: 24px; color: #59655e; font-size: 11px; }
+      .nav-links a:hover { color: var(--gold); }
+      .button { min-height: 43px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; padding: 0 17px; border: 1px solid var(--green); background: var(--green); color: white; cursor: pointer; font-size: 11px; font-weight: 650; transition: background .2s, transform .2s; }
+      .button:hover { transform: translateY(-1px); background: var(--green-dark); }
+      .button-outline { background: transparent; color: var(--green); }
+      .button-outline:hover { background: var(--green); color: white; }
+
+      .intro { padding: 64px 0 34px; }
+      .eyebrow { color: #777f78; font-size: 9px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+      .intro h1 { margin: 10px 0; color: var(--green-dark); font: 400 clamp(38px, 5vw, 57px)/1.04 var(--serif); letter-spacing: -.045em; }
+      .intro h1 em { color: var(--gold); }
+      .intro p { max-width: 640px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.9; }
+
+      .studio { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(300px, .9fr); align-items: start; gap: 22px; padding-bottom: 75px; }
+      .controls { display: grid; gap: 12px; }
+      .group, .preview { border: 1px solid #e2dfd6; background: var(--surface); }
+      .group { padding: 20px; }
+      .group-title { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+      .step { color: var(--gold); font: 16px var(--serif); }
+      .group h2 { margin: 0; color: var(--green); font: 400 18px/1.3 var(--serif); }
+      .group-title p { margin: 3px 0 0; color: #838982; font-size: 10px; }
+
+      .template-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+      .template { min-width: 0; display: flex; flex-direction: column; gap: 5px; padding: 8px; border: 1px solid #e2dfd6; background: transparent; cursor: pointer; text-align: left; }
+      .template[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+      .template-art { height: 61px; display: flex; align-items: flex-start; justify-content: space-between; padding: 8px; background: #eae6dc; color: var(--green); }
+      .template:nth-child(2) .template-art { background: #253a33; color: #f7f4eb; }
+      .template:nth-child(3) .template-art { background: #e9dfca; }
+      .template-art b { font: 17px var(--serif); }
+      .template-art span { color: var(--gold); }
+      .template strong { overflow: hidden; color: var(--green); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+      .template small { color: #858c84; font-size: 8px; }
+
+      .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+      .field { min-width: 0; display: flex; flex-direction: column; gap: 5px; color: #46524b; font-size: 10px; font-weight: 650; }
+      .field input { width: 100%; min-height: 39px; padding: 8px 10px; border: 1px solid #dbd9d1; border-radius: 0; background: #fffefa; color: var(--ink); font-size: 11px; font-weight: 400; }
+      .field input::placeholder { color: #a6a8a0; }
+
+      .layout-list, .finish-list { display: grid; gap: 8px; }
+      .choice { width: 100%; min-height: 50px; display: flex; align-items: center; gap: 10px; padding: 7px 10px; border: 1px solid #e1dfd8; background: white; cursor: pointer; text-align: left; }
+      .choice[aria-pressed="true"] { border-color: var(--gold); }
+      .choice-copy { flex: 1; display: flex; flex-direction: column; gap: 1px; }
+      .choice-copy b { color: #3f4c45; font-size: 10px; }
+      .choice-copy small { color: #858c84; font-size: 9px; }
+      .check { color: var(--gold); }
+      .layout-icon { width: 47px; height: 32px; flex: 0 0 47px; display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 5px; border: 1px solid #ddd9ce; background: #f6f3ec; }
+      .layout-icon i { width: 70%; height: 2px; background: var(--accent); }
+      .layout-icon i:nth-child(2) { width: 90%; background: #39574b; }
+      .layout-icon i:nth-child(3) { width: 50%; background: #899188; }
+      .layout-icon.editorial { border-left: 3px solid var(--accent); }
+      .layout-icon.editorial i { width: 55%; margin-left: 4px; }
+      .layout-icon.centered { align-items: center; }
+      .layout-icon.centered i { width: 60%; }
+      .palette { display: flex; align-items: center; gap: 9px; margin-top: 13px; padding-top: 12px; border-top: 1px solid #e7e4dc; }
+      .palette-label, .accent-name { color: #69736b; font-size: 9px; }
+      .palette-options { display: flex; align-items: center; gap: 6px; }
+      .swatch-button { width: 25px; height: 25px; display: grid; place-items: center; padding: 2px; border: 1px solid transparent; border-radius: 50%; background: transparent; cursor: pointer; }
+      .swatch-button[aria-pressed="true"] { border-color: #657067; }
+      .swatch-button span { width: 17px; height: 17px; border-radius: 50%; }
+      .accent-name { margin-left: auto; color: #858c84; }
+      .finish-swatch { width: 27px; height: 27px; flex: 0 0 27px; border: 1px solid #d9d8d1; }
+      .swatch-classic { background: #f6f3ec; }
+      .swatch-black { background: #202523; }
+      .swatch-gold { background: linear-gradient(135deg, #fffefa 0 70%, #c5a15d 70%); }
+
+      .preview { position: sticky; top: 16px; padding: 20px; background: #efede5; }
+      .preview-head { display: flex; align-items: center; justify-content: space-between; }
+      .preview-head span:last-child { color: #969990; font-size: 8px; letter-spacing: .12em; }
+      .side-switch { display: inline-flex; margin: 15px 0; border: 1px solid #d7d4ca; }
+      .side-switch button { min-width: 62px; padding: 6px 10px; border: 0; background: transparent; color: #6f7972; cursor: pointer; font-size: 9px; }
+      .side-switch button[aria-pressed="true"] { background: var(--green); color: white; }
+      .card { width: 100%; aspect-ratio: 1.59 / 1; display: flex; flex-direction: column; justify-content: space-between; padding: 7%; border: 1px solid var(--accent); background: #f6f3ec; color: #1f2927; box-shadow: 0 20px 35px #1e262321; }
+      .card-head, .card-foot { display: flex; align-items: center; justify-content: space-between; }
+      .card-head > span:last-child, .card-foot { opacity: .68; font-size: clamp(6px, .7vw, 8px); letter-spacing: .13em; }
+      .card-logo { color: var(--accent); font: clamp(18px, 2vw, 25px) var(--serif); }
+      .front { display: flex; flex-direction: column; gap: 3px; }
+      .card-org, .card-role { overflow: hidden; opacity: .72; font-size: clamp(6px, .75vw, 8px); letter-spacing: .12em; text-overflow: ellipsis; white-space: nowrap; }
+      .card-name { overflow: hidden; font: 400 clamp(20px, 2.5vw, 32px)/1.1 var(--serif); letter-spacing: -.03em; text-overflow: ellipsis; white-space: nowrap; }
+      .back { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding-right: 25%; font-size: clamp(7px, .8vw, 9px); }
+      .back strong { margin-bottom: 4px; font: 400 clamp(14px, 1.7vw, 20px) var(--serif); }
+      .spark { position: absolute; top: 0; right: 0; color: var(--accent); font-size: 22px; }
+      .qr { position: absolute; right: 0; bottom: 0; width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid currentColor; font: 12px/1.1 var(--serif); text-align: center; }
+      .card.layout-editorial .front { padding-left: 10px; border-left: 2px solid var(--accent); }
+      .card.layout-centered .front, .card.layout-centered .back { align-items: center; padding-right: 0; text-align: center; }
+      .card.layout-centered .card-logo { opacity: .55; }
+      .caption { margin-top: 11px; color: #81877f; font-size: 8px; letter-spacing: .1em; }
+      .notice { margin-top: 15px; padding: 12px; border: 1px solid #e2d9c7; background: #f6f2e9; color: #69736b; font-size: 10px; line-height: 1.7; }
+      .notice strong { color: var(--green); }
+      .print-button { width: 100%; margin-top: 14px; }
+      .footer { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 19px 0; border-top: 1px solid #e2dfd6; color: #858c84; font-size: 9px; }
+      .footer a { color: var(--green); }
+
+      @media (max-width: 760px) {
+        .nav { min-height: 68px; flex-wrap: wrap; gap: 8px 15px; padding: 10px 0; }
+        .nav-links { order: 3; width: 100%; gap: 20px; overflow-x: auto; padding: 3px 0; white-space: nowrap; }
+        .nav-links a { font-size: 10px; }
+        .nav > .button { min-height: 35px; margin-left: auto; padding-inline: 10px; font-size: 9px; }
+        .intro { padding-top: 43px; }
+        .studio { grid-template-columns: 1fr; gap: 13px; padding-bottom: 48px; }
+        .preview { position: relative; top: auto; order: -1; }
+        .card-head > span:last-child, .card-foot, .card-org, .card-role { font-size: 8px; }
+        .card-name { font-size: clamp(24px, 7vw, 32px); }
+        .back { font-size: 9px; }
+        .back strong { font-size: 19px; }
+        .shell { width: min(100% - 32px, 570px); }
+      }
+      @media (max-width: 390px) {
+        .shell { width: calc(100% - 28px); }
+        .group, .preview { padding: 15px; }
+        .template-list { gap: 6px; }
+        .template { padding: 6px; }
+        .template-art { height: 51px; }
+        .field-grid { gap: 9px; }
+        .field input { padding-inline: 8px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      }
+      @media print {
+        body { background: white; }
+        .skip, .header, .intro, .controls, .preview-head, .side-switch, .caption, .notice, .print-button, .footer { display: none !important; }
+        .shell, .studio, .preview { width: 100%; max-width: none; margin: 0; padding: 0; border: 0; background: white; box-shadow: none; }
+        .studio { display: block; }
+        .card { width: 3.5in; height: 2.2in; margin: 1in auto; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#studio">Skip to card studio</a>
+    <header class="header">
+      <div class="shell nav">
+        <a class="brand" href="#top" aria-label="Nexora home">
+          <span class="brand-mark" aria-hidden="true">N</span>
+          <span>NEXORA<small>DIGITAL TECHNOLOGY</small></span>
+        </a>
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="#studio">Card studio</a>
+          <a href="#about">About</a>
+          <a href="#contact">Contact</a>
+        </nav>
+        <a class="button button-outline" href="#studio">Create your card <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="shell intro" aria-labelledby="page-title">
+        <span class="eyebrow">YOUR IDEA, YOUR WAY</span>
+        <h1 id="page-title">Make it <em>yours.</em></h1>
+        <p>A little preview of the Nexora card studio. Choose a layout and finish, add your details, and see your front and back take shape. Katin ku, martabar ku — your card, your presence.</p>
+      </section>
+
+      <section class="shell studio" id="studio" aria-label="Interactive card design preview">
+        <div class="controls">
+          <section class="group" aria-labelledby="template-title">
+            <div class="group-title"><span class="step">01</span><div><h2 id="template-title">Choose a template</h2><p>A starting point, not a box.</p></div></div>
+            <div class="template-list" role="group" aria-label="Card templates">
+              <button class="template" type="button" data-template="essential" aria-pressed="true"><span class="template-art"><b>N.</b><span>✳</span></span><strong>The Essential</strong><small>Identity card</small></button>
+              <button class="template" type="button" data-template="atelier" aria-pressed="false"><span class="template-art"><b>N.</b><span>✳</span></span><strong>The Atelier</strong><small>Business card</small></button>
+              <button class="template" type="button" data-template="signature" aria-pressed="false"><span class="template-art"><b>N.</b><span>✳</span></span><strong>The Signature</strong><small>Business card</small></button>
+            </div>
+          </section>
+
+          <section class="group" aria-labelledby="layout-title">
+            <div class="group-title"><span class="step">02</span><div><h2 id="layout-title">Find your layout</h2><p>Pick the composition that feels right.</p></div></div>
+            <div class="layout-list" role="group" aria-label="Card layout">
+              <button class="choice" type="button" data-layout="classic" aria-pressed="true"><span class="layout-icon" aria-hidden="true"><i></i><i></i><i></i></span><span class="choice-copy"><b>Classic</b><small>A timeless, left-aligned layout</small></span><span class="check" aria-hidden="true">✓</span></button>
+              <button class="choice" type="button" data-layout="editorial" aria-pressed="false"><span class="layout-icon editorial" aria-hidden="true"><i></i><i></i><i></i></span><span class="choice-copy"><b>Editorial</b><small>A considered, structured look</small></span><span class="check" aria-hidden="true"></span></button>
+              <button class="choice" type="button" data-layout="centered" aria-pressed="false"><span class="layout-icon centered" aria-hidden="true"><i></i><i></i><i></i></span><span class="choice-copy"><b>Centered</b><small>A calm, centered composition</small></span><span class="check" aria-hidden="true"></span></button>
+            </div>
+            <div class="palette">
+              <span class="palette-label">Accent detail</span>
+              <div class="palette-options" role="group" aria-label="Accent color">
+                <button class="swatch-button" type="button" data-accent="gold" aria-label="Warm gold" aria-pressed="true"><span style="background:#b38b50"></span></button>
+                <button class="swatch-button" type="button" data-accent="sage" aria-label="Soft sage" aria-pressed="false"><span style="background:#718779"></span></button>
+                <button class="swatch-button" type="button" data-accent="ocean" aria-label="Deep ocean" aria-pressed="false"><span style="background:#5e788a"></span></button>
+              </div>
+              <span class="accent-name" id="accent-name">Warm gold</span>
+            </div>
+          </section>
+
+          <section class="group" aria-labelledby="details-title">
+            <div class="group-title"><span class="step">03</span><div><h2 id="details-title">Add your details</h2><p>These details update this preview only.</p></div></div>
+            <div class="field-grid">
+              <label class="field">Name<input data-field="name" maxlength="70" placeholder="Your name" autocomplete="name"></label>
+              <label class="field">Role or title<input data-field="role" maxlength="80" placeholder="Your role"></label>
+              <label class="field">Organization<input data-field="organization" maxlength="80" placeholder="Company or organization"></label>
+              <label class="field">ID or member number<input data-field="identifier" maxlength="40" placeholder="Optional"></label>
+              <label class="field">Email<input data-field="email" maxlength="120" type="email" placeholder="you@example.com" autocomplete="email"></label>
+              <label class="field">Website<input data-field="website" maxlength="120" placeholder="yourwebsite.com"></label>
+              <label class="field">Short message<input data-field="tagline" maxlength="100" placeholder="A few words about you"></label>
+            </div>
+          </section>
+
+          <section class="group" aria-labelledby="finish-title">
+            <div class="group-title"><span class="step">04</span><div><h2 id="finish-title">Choose a finish</h2><p>Premium options for your first impression.</p></div></div>
+            <div class="finish-list" role="group" aria-label="Card finish">
+              <button class="choice" type="button" data-finish="classic" aria-pressed="true"><span class="finish-swatch swatch-classic" aria-hidden="true"></span><span class="choice-copy"><b>Classic</b><small>Crisp, timeless white</small></span><span class="check" aria-hidden="true">✓</span></button>
+              <button class="choice" type="button" data-finish="black" aria-pressed="false"><span class="finish-swatch swatch-black" aria-hidden="true"></span><span class="choice-copy"><b>Matte black</b><small>Quiet confidence</small></span><span class="check" aria-hidden="true"></span></button>
+              <button class="choice" type="button" data-finish="white-gold" aria-pressed="false"><span class="finish-swatch swatch-gold" aria-hidden="true"></span><span class="choice-copy"><b>White &amp; gold</b><small>A refined detail</small></span><span class="check" aria-hidden="true"></span></button>
+            </div>
+          </section>
+        </div>
+
+        <aside class="preview" aria-label="Live card preview">
+          <div class="preview-head"><span class="eyebrow">LIVE PREVIEW</span><span>PREVIEW ONLY</span></div>
+          <div class="side-switch" role="group" aria-label="Preview card side">
+            <button type="button" data-side="front" aria-pressed="true">Front</button>
+            <button type="button" data-side="back" aria-pressed="false">Back</button>
+          </div>
+          <div class="card layout-classic" id="card-preview" aria-live="polite">
+            <div class="card-head"><span class="card-logo">N.</span><span>NEXORA / 01</span></div>
+            <div class="front" id="front-preview"><span class="card-org" data-preview="organization">THE ESSENTIAL</span><strong class="card-name" data-preview="name">Your name</strong><span class="card-role" data-preview="role">YOUR ROLE</span><span class="card-role" data-preview="identifier" hidden></span></div>
+            <div class="back" id="back-preview" hidden><span class="spark" aria-hidden="true">✳</span><strong data-preview="tagline">A little more you.</strong><span data-preview="email">you@example.com</span><span data-preview="website">yourwebsite.com</span><span class="qr" aria-label="Decorative preview mark">N<br>↗</span></div>
+            <div class="card-foot"><span id="card-template">The Essential</span><span aria-hidden="true">✳</span></div>
+          </div>
+          <p class="caption" id="preview-caption">FRONT SIDE · CLASSIC · WARM GOLD</p>
+          <div class="notice"><strong>Design preview.</strong> Nothing is saved, submitted, or sent from this file. Connect Supabase in the Next.js application to enable customer accounts and real order requests.</div>
+          <button class="button print-button" id="print-card" type="button">Print this preview <span aria-hidden="true">↗</span></button>
+        </aside>
+      </section>
+    </main>
+
+    <footer class="shell footer" id="about">
+      <span>© <span id="year"></span> Nexora Digital Technology</span>
+      <span id="contact">A thoughtful first impression starts here.</span>
+      <a href="#top">Back to top ↑</a>
+    </footer>
+
+    <script>
+      (() => {
+        const card = document.querySelector("#card-preview");
+        const front = document.querySelector("#front-preview");
+        const back = document.querySelector("#back-preview");
+        const caption = document.querySelector("#preview-caption");
+        const fields = [...document.querySelectorAll("[data-field]")];
+        const defaults = {
+          name: "Your name",
+          role: "YOUR ROLE",
+          organization: "THE ESSENTIAL",
+          identifier: "",
+          email: "you@example.com",
+          website: "yourwebsite.com",
+          tagline: "A little more you.",
+        };
+        const accents = {
+          gold: { name: "Warm gold", color: "#b38b50" },
+          sage: { name: "Soft sage", color: "#718779" },
+          ocean: { name: "Deep ocean", color: "#5e788a" },
+        };
+        const finishes = {
+          classic: { name: "Classic", background: "#f6f3ec", foreground: "#1f2927" },
+          black: { name: "Matte black", background: "#202523", foreground: "#f5f2eb" },
+          "white-gold": { name: "White & gold", background: "#f7f5ef", foreground: "#29302d" },
+        };
+        let state = {
+          template: "essential",
+          layout: "classic",
+          accent: "gold",
+          finish: "classic",
+          side: "front",
+        };
+
+        function updateCaption() {
+          const finish = finishes[state.finish];
+          const accent = accents[state.accent];
+          caption.textContent = `${state.side.toUpperCase()} SIDE · ${finish.name.toUpperCase()} · ${accent.name.toUpperCase()}`;
+        }
+
+        function showSide(side) {
+          state.side = side;
+          front.hidden = side !== "front";
+          back.hidden = side !== "back";
+          document.querySelectorAll("[data-side]").forEach((button) => {
+            button.setAttribute("aria-pressed", String(button.dataset.side === side));
+          });
+          updateCaption();
+        }
+
+        fields.forEach((field) => {
+          field.addEventListener("input", () => {
+            const key = field.dataset.field;
+            const preview = document.querySelector(`[data-preview="${key}"]`);
+            if (!preview) return;
+            const value = field.value.trim();
+            preview.textContent = value || defaults[key];
+            if (key === "identifier") preview.hidden = !value;
+          });
+        });
+
+        document.querySelectorAll("[data-template]").forEach((button) => {
+          button.addEventListener("click", () => {
+            state.template = button.dataset.template;
+            const labels = {
+              essential: ["The Essential", "THE ESSENTIAL"],
+              atelier: ["The Atelier", "THE ATELIER"],
+              signature: ["The Signature", "THE SIGNATURE"],
+            };
+            const [name, organization] = labels[state.template];
+            document.querySelector("#card-template").textContent = name;
+            const organizationField = document.querySelector('[data-field="organization"]');
+            const organizationPreview = document.querySelector('[data-preview="organization"]');
+            if (!organizationField.value.trim()) organizationPreview.textContent = organization;
+            document.querySelectorAll("[data-template]").forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+          });
+        });
+
+        document.querySelectorAll("[data-layout]").forEach((button) => {
+          button.addEventListener("click", () => {
+            state.layout = button.dataset.layout;
+            card.classList.remove("layout-classic", "layout-editorial", "layout-centered");
+            card.classList.add(`layout-${state.layout}`);
+            document.querySelectorAll("[data-layout]").forEach((item) => {
+              item.setAttribute("aria-pressed", String(item === button));
+              item.querySelector(".check").textContent = item === button ? "✓" : "";
+            });
+          });
+        });
+
+        document.querySelectorAll("[data-accent]").forEach((button) => {
+          button.addEventListener("click", () => {
+            state.accent = button.dataset.accent;
+            const color = accents[state.accent].color;
+            document.documentElement.style.setProperty("--accent", color);
+            document.querySelector(".card-logo").style.color = color;
+            document.querySelector(".spark").style.color = color;
+            document.querySelectorAll("[data-accent]").forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+            document.querySelector("#accent-name").textContent = accents[state.accent].name;
+            updateCaption();
+          });
+        });
+
+        document.querySelectorAll("[data-finish]").forEach((button) => {
+          button.addEventListener("click", () => {
+            state.finish = button.dataset.finish;
+            const finish = finishes[state.finish];
+            card.style.backgroundColor = finish.background;
+            card.style.color = finish.foreground;
+            document.querySelectorAll("[data-finish]").forEach((item) => {
+              item.setAttribute("aria-pressed", String(item === button));
+              item.querySelector(".check").textContent = item === button ? "✓" : "";
+            });
+            updateCaption();
+          });
+        });
+
+        document.querySelectorAll("[data-side]").forEach((button) => {
+          button.addEventListener("click", () => showSide(button.dataset.side));
+        });
+        document.querySelector("#print-card").addEventListener("click", () => window.print());
+        document.querySelector("#year").textContent = String(new Date().getFullYear());
+        updateCaption();
+      })();
+    </script>
+  </body>
+</html>
